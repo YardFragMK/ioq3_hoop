@@ -1,3 +1,8 @@
+# My ioq3 fork: ioq3_hoop
+A repository of small things I created while learning the Quake 3 codebase.
+You can check MyChangeLog for a list of changes.
+
+# ioq3 README
 ![Build](https://github.com/ioquake/ioq3/workflows/Build/badge.svg)
 
                    ,---------------------------------------.
