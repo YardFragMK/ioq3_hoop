@@ -100,9 +100,12 @@ typedef enum {
 	FOOTSTEP_ENERGY,
 	FOOTSTEP_METAL,
 	FOOTSTEP_SPLASH,
+	FOOTSTEP_SNOW,
+	FOOTSTEP_WOOD,
+	FOOTSTEP_GRASS,
 
 	FOOTSTEP_TOTAL
-} footstep_t;
+} footstep_t; //**
 
 typedef enum {
 	IMPACTSOUND_DEFAULT,
@@ -826,7 +829,7 @@ typedef struct {
 	sfxHandle_t	selectSound;
 	sfxHandle_t	useNothingSound;
 	sfxHandle_t	wearOffSound;
-	sfxHandle_t	footsteps[FOOTSTEP_TOTAL][4];
+	sfxHandle_t	footsteps[FOOTSTEP_TOTAL][4];//**
 	sfxHandle_t	sfx_lghit1;
 	sfxHandle_t	sfx_lghit2;
 	sfxHandle_t	sfx_lghit3;
