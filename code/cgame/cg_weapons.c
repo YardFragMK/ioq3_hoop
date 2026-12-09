@@ -1730,6 +1730,60 @@ void CG_FireWeapon( centity_t *cent ) {
 	}
 }
 
+/*
+=================
+CG_SurfaceImpactParticles
+=================
+*/
+static void CG_SurfaceImpactParticles(vec3_t origin, vec3_t dir) {
+	trace_t	tr;
+	vec3_t	start, end, velocity;
+	vec4_t	color;
+	float	radius;
+	int		i, count;
+
+	// Carpma noktasina isin at ve yuzey bilgisini oku
+	VectorMA(origin, 8.0f, dir, start);
+	VectorMA(origin, -8.0f, dir, end);
+	CG_Trace(&tr, start, NULL, NULL, end, ENTITYNUM_NONE, MASK_SHOT);
+
+	if (tr.surfaceFlags & SURF_SNOW) {
+		VectorSet(color, 0.95f, 0.97f, 1.0f);
+		color[3] = 0.85f;
+		radius = 10.0f;
+		count = 6;
+	}
+	else if (tr.surfaceFlags & SURF_WOOD) {
+		VectorSet(color, 0.55f, 0.35f, 0.15f);
+		color[3] = 0.90f;
+		radius = 6.0f;
+		count = 5;
+	}
+	else if (tr.surfaceFlags & SURF_GRASS) {
+		VectorSet(color, 0.25f, 0.55f, 0.18f);
+		color[3] = 0.85f;
+		radius = 7.0f;
+		count = 5;
+	}
+	else {
+		VectorSet(color, 0.95f, 0.97f, 1.0f); //test 
+		color[3] = 0.85f;
+		radius = 10.0f;
+		count = 6;
+		//return; 
+	}
+
+
+	for (i = 0; i < count; i++) {
+		// Yüzey normali (dir) yönünde dışarı doğru sıçrama hızı hesapla
+		velocity[0] = dir[0] * (40.0f + random() * 60.0f) + crandom() * 50.0f;
+		velocity[1] = dir[1] * (40.0f + random() * 60.0f) + crandom() * 50.0f;
+		velocity[2] = dir[2] * (40.0f + random() * 60.0f) + 30.0f + random() * 50.0f;
+
+		CG_SmokePuff( origin, velocity, radius, color[0], color[1], color[2], color[3], 500, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.smokePuffShader );
+	}
+}
+
 
 /*
 =================
@@ -1920,6 +1974,9 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, im
 			le->refEntity.shaderRGBA[3] = 0xff;
 		}
 	}
+
+	// ozel yuzeylere parcacık efektleri
+	CG_SurfaceImpactParticles(origin, dir);
 
 	//
 	// impact mark
