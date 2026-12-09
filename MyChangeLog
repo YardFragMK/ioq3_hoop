@@ -1,0 +1,5 @@
+2026-12-8
+	+Add support for snow, wood, and grass footstep sounds
+2026-12-9
+	+Add colored footstep particle effects for surfaces
+	+Add particle effects for projectiles hitting a surface, based on the type of surface
