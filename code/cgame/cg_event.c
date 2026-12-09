@@ -508,7 +508,36 @@ void CG_PainEvent( centity_t *cent, int health ) {
 	cent->pe.painDirection ^= 1;
 }
 
+/*
+==============
+CG_FootstepParticle
+==============
+*/
+static void CG_FootstepParticle(vec3_t pos, vec4_t color, float radius) {
+	vec3_t origin, velocity;
+	int i;
 
+	VectorCopy(pos, origin);
+	origin[2] -= 10.0f; 
+
+	for (i = 0; i < 4; i++) {
+		velocity[0] = crandom() * 45.0f;
+		velocity[1] = crandom() * 45.0f;
+		velocity[2] = 40.0f + random() * 40.0f; //+40 +80
+
+		CG_SmokePuff(
+			origin,
+			velocity,
+			radius,							
+			color[0], color[1], color[2], color[3], // Tam opak (alpha = 1.0)
+			400,								    // 0.4 saniye ekranda kalsin
+			cg.time,
+			0,
+			LEF_PUFF_DONT_SCALE,					// Sabit boyut
+			cgs.media.smokePuffShader
+		);
+	}
+}
 
 /*
 ==============
@@ -552,8 +581,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FOOTSTEP:
 		DEBUGNAME("EV_FOOTSTEP");
 		if (cg_footsteps.integer) {
+			vec4_t testColor = { 1.00f, 0.55f, 0.18f, 1.0f };
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ ci->footsteps ][rand()&3] );
+			CG_FootstepParticle(position, testColor, 6.0f);
 		}
 		break;
 	case EV_FOOTSTEP_METAL:
@@ -566,8 +597,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FOOTSTEP_SNOW:
 		DEBUGNAME("EV_FOOTSTEP_SNOW");
 		if (cg_footsteps.integer) {
+			vec4_t snowColor = { 0.95f, 0.97f, 1.0f, 0.75f };
 			trap_S_StartSound(NULL, es->number, CHAN_BODY,
 				cgs.media.footsteps[FOOTSTEP_SNOW][rand() & 3]);
+			CG_FootstepParticle(position, snowColor, 7.0f);
 		}
 		break;
 	case EV_FOOTSTEP_WOOD:
@@ -580,8 +613,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FOOTSTEP_GRASS:
 		DEBUGNAME("EV_FOOTSTEP_GRASS");
 		if (cg_footsteps.integer) {
+			vec4_t grassColor = { 0.25f, 0.55f, 0.18f, 0.80f };
 			trap_S_StartSound(NULL, es->number, CHAN_BODY,
 				cgs.media.footsteps[FOOTSTEP_GRASS][rand() & 3]);
+			CG_FootstepParticle(position, grassColor, 6.0f);
 		}
 		break;
 	case EV_FOOTSPLASH:
