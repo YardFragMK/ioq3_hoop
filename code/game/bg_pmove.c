@@ -35,7 +35,7 @@ float	pm_stopspeed = 100.0f;
 float	pm_duckScale = 0.25f;
 float	pm_swimScale = 0.50f;
 
-float	pm_accelerate = 10.0f;
+float	pm_accelerate = 5.0f; // character acceleration has been reduced for a slower, single-player experience (original value: 10.0f).
 float	pm_airaccelerate = 1.0f;
 float	pm_wateraccelerate = 4.0f;
 float	pm_flyaccelerate = 8.0f;
@@ -196,8 +196,17 @@ static void PM_Friction( void ) {
 		if ( pml.walking && !(pml.groundTrace.surfaceFlags & SURF_SLICK) ) {
 			// if getting knocked back, no friction
 			if ( ! (pm->ps->pm_flags & PMF_TIME_KNOCKBACK) ) {
+				float friction = pm_friction; // Varsayilan surtunme 6.0f
+
+				if (pml.groundTrace.surfaceFlags & SURF_ICE ) {
+					friction = 0.8f;  
+				}
+				else if (pml.groundTrace.surfaceFlags & SURF_MUD ) {
+					friction = 12.0f; 
+				}
+
 				control = speed < pm_stopspeed ? pm_stopspeed : speed;
-				drop += control*pm_friction*pml.frametime;
+				drop += control* friction*pml.frametime;
 			}
 		}
 	}
@@ -755,6 +764,11 @@ static void PM_WalkMove( void ) {
 		}
 	}
 
+	// camur yuzeylerdde dusuk surtunme
+	if ( pml.groundTrace.surfaceFlags & SURF_MUD ) {
+		wishspeed *= 0.55f;
+	}
+
 	// clamp the speed lower if wading or walking on the bottom
 	if ( pm->waterlevel ) {
 		float	waterScale;
@@ -770,7 +784,11 @@ static void PM_WalkMove( void ) {
 	// full control, which allows them to be moved a bit
 	if ( ( pml.groundTrace.surfaceFlags & SURF_SLICK ) || pm->ps->pm_flags & PMF_TIME_KNOCKBACK ) {
 		accelerate = pm_airaccelerate;
-	} else {
+	}
+	else if ( pml.groundTrace.surfaceFlags & SURF_ICE ) {
+		accelerate = 2.0f;
+	}
+	else {
 		accelerate = pm_accelerate;
 	}
 

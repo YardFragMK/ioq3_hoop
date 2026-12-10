@@ -81,3 +81,5 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define SURF_SNOW				0x80000
 #define SURF_WOOD				0x100000
 #define SURF_GRASS				0x200000
+#define SURF_ICE                0x400000
+#define SURF_MUD                0x800000
