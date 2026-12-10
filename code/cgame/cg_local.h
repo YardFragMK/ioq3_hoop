@@ -1428,6 +1428,7 @@ void CG_Bleed( vec3_t origin, int entityNum );
 localEntity_t *CG_MakeExplosion( vec3_t origin, vec3_t dir,
 								qhandle_t hModel, qhandle_t shader, int msec,
 								qboolean isSprite );
+void CG_WeatherEffects(int weatherType);
 
 //
 // cg_snapshot.c

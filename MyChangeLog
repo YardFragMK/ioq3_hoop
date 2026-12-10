@@ -5,3 +5,4 @@
 	+Add particle effects for projectiles hitting a surface, based on the type of surface
 2026-12-10
 	+Add ICE and MUD surfaces with custom movement physics
+	+Add weather effects rendering for sky surfaces

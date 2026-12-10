@@ -716,3 +716,110 @@ void CG_BigExplode( vec3_t playerOrigin ) {
 	CG_LaunchExplode( origin, velocity, cgs.media.smoke2 );
 }
 
+/*
+==================
+CG_WeatherEffects
+
+SURF_SKY altinda yagis efekti uretir
+weatherType: 1 = Kar (Snow), 2 = Yağmur (Rain)
+==================
+*/
+void CG_WeatherEffects(int weatherType) {
+	vec3_t	start, end, velocity;
+	trace_t	tr;
+	int		i, j, count;
+	float	radius, duration;
+	vec4_t	color;
+
+	if (weatherType <= 0) {
+		return;
+	}
+
+	// kar seyrek ve yavas, yagmur hizli
+	if (weatherType == 1) { // kar
+		count = 4;            // Her karede üretilecek parçacık sayısı
+		radius = 3.5f;
+		duration = 2500;
+		VectorSet(color, 0.95f, 0.97f, 1.0f);
+		color[3] = 0.85f;
+	}
+	else {                  // yagmur
+		count = 45;
+	}
+
+	for (i = 0; i < count; i++) {
+		// player etrafinda 600 birimlik yariçap
+		start[0] = cg.refdef.vieworg[0] + crandom() * 600.0f;
+		start[1] = cg.refdef.vieworg[1] + crandom() * 600.0f;
+		start[2] = cg.refdef.vieworg[2] + 150.0f;
+
+		// secilen noktadan 1024 birim yukarida yuzey var mi?
+		VectorCopy(start, end);
+		end[2] += 1024.0f;
+
+		CG_Trace(&tr, start, NULL, NULL, end, ENTITYNUM_NONE, MASK_SOLID);
+
+		// isinin carptigi yuzey surf_sky degilse efekt olusmaz
+		if (!(tr.surfaceFlags & SURF_SKY)) {
+			continue;
+		}
+
+		// parcacigi player in yukarisindan baslat
+		start[2] = cg.refdef.vieworg[2] + 250.0f + random() * 100.0f;
+		if (start[2] > tr.endpos[2] - 10.0f) {
+			start[2] = tr.endpos[2] - 10.0f;
+		}
+
+		if (weatherType == 1) {
+			velocity[0] = crandom() * 25.0f;
+			velocity[1] = crandom() * 25.0f;
+			velocity[2] = -60.0f - random() * 30.0f;
+
+			CG_SmokePuff(start, velocity, radius, color[0], color[1], color[2], color[3], duration, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.smokePuffShader);
+		}
+		else {
+			polyVert_t	verts[4];
+			vec3_t		dropTop, dropBottom, right;
+			float		dropLength = 28.0f + random() * 16.0f; // damla cizgi uzunlugu
+			float		dropWidth = 0.7f;                      // damla kalinligi
+
+			dropBottom[0] = start[0];
+			dropBottom[1] = start[1];
+			dropBottom[2] = cg.refdef.vieworg[2] - 80.0f + random() * 320.0f;
+
+			if (dropBottom[2] > tr.endpos[2] - dropLength) {
+				continue;
+			}
+
+			dropTop[0] = dropBottom[0] + 4.0f;
+			dropTop[1] = dropBottom[1] + 2.0f;
+			dropTop[2] = dropBottom[2] + dropLength;
+
+			VectorScale(cg.refdef.viewaxis[1], dropWidth, right);
+
+			VectorAdd(dropTop, right, verts[0].xyz);
+			verts[0].st[0] = 0; verts[0].st[1] = 0;
+
+			VectorSubtract(dropTop, right, verts[1].xyz);
+			verts[1].st[0] = 1; verts[1].st[1] = 0;
+
+			VectorSubtract(dropBottom, right, verts[2].xyz);
+			verts[2].st[0] = 1; verts[2].st[1] = 1;
+
+			VectorAdd(dropBottom, right, verts[3].xyz);
+			verts[3].st[0] = 0; verts[3].st[1] = 1;
+
+			for (j = 0; j < 4; j++) {
+				verts[j].modulate[0] = 190; // R 
+				verts[j].modulate[1] = 215; // G
+				verts[j].modulate[2] = 255; // B
+				verts[j].modulate[3] = 160; // Alpha 
+			}
+
+			trap_R_AddPolyToScene(cgs.media.whiteShader, 4, verts);
+		}
+	}
+}
+
+
+
