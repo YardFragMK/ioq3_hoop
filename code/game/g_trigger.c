@@ -462,3 +462,129 @@ void SP_func_timer( gentity_t *self ) {
 }
 
 
+/*
+==============================================================================
+
+trigger_once 
+
+==============================================================================
+*/
+
+void SP_trigger_once(gentity_t* ent) {
+	ent->wait = -1; // multi_trigger içinde wait < 0 olduğunda tek sefer çalışıp silinir
+
+	ent->touch = Touch_Multi;
+	ent->use = Use_Multi;
+
+	InitTrigger(ent);
+	trap_LinkEntity(ent);
+}
+
+
+/*
+==============================================================================
+
+trigger_counter 
+
+==============================================================================
+*/
+
+void trigger_counter_use(gentity_t* self, gentity_t* other, gentity_t* activator) {
+	if (self->count <= 0) {
+		return;
+	}
+
+	self->count--;
+
+	if (self->count > 0) {
+		// spawnflags & 1 = NOMESSAGE (Sessiz mod)
+		if (!(self->spawnflags & 1) && activator && activator->client) {
+			if (self->count == 1) {
+				trap_SendServerCommand(activator - g_entities, "cp \"1 more to go...\"");
+			}
+			else {
+				trap_SendServerCommand(activator - g_entities, va("cp \"%i more to go...\"", self->count));
+			}
+		}
+		return;
+	}
+
+	// Sayaç sıfırlandı, hedefi tetikle
+	if (!(self->spawnflags & 1) && activator && activator->client) {
+		trap_SendServerCommand(activator - g_entities, "cp \"Sequence completed!\"");
+	}
+
+	self->activator = activator;
+	G_UseTargets(self, activator);
+}
+
+void SP_trigger_counter(gentity_t* self) {
+	if (!self->count) {
+		self->count = 2; // Varsayılan sayaç değeri
+	}
+
+	self->use = trigger_counter_use;
+	self->r.svFlags = SVF_NOCLIENT;
+}
+
+
+/*
+==============================================================================
+
+trigger_changetarget 
+
+==============================================================================
+*/
+
+void trigger_changetarget_use(gentity_t* self, gentity_t* other, gentity_t* activator) {
+	gentity_t* t = NULL;
+
+	if (!self->target) {
+		return;
+	}
+
+	// Hedeflenen tüm varlıkların target alanını self->message (newtarget) ile değiştir
+	while ((t = G_Find(t, FOFS(targetname), self->target)) != NULL) {
+		t->target = self->message;
+	}
+}
+
+void SP_trigger_changetarget(gentity_t* self) {
+	char* newTarget;
+
+	// HL1'deki "m_iszNewTarget" veya "newtarget" anahtarını oku
+	if (G_SpawnString("newtarget", "", &newTarget)) {
+		self->message = G_NewString(newTarget);
+	}
+	else if (G_SpawnString("m_iszNewTarget", "", &newTarget)) {
+		self->message = G_NewString(newTarget);
+	}
+
+	self->use = trigger_changetarget_use;
+	self->r.svFlags = SVF_NOCLIENT;
+}
+
+
+/*
+==============================================================================
+
+trigger_auto 
+
+==============================================================================
+*/
+
+void trigger_auto_think(gentity_t* self) {
+	G_UseTargets(self, self);
+	if (self->spawnflags & 1) { // Remove On Fire
+		G_FreeEntity(self);
+	}
+}
+
+void SP_trigger_auto(gentity_t* self) {
+	self->nextthink = level.time + 300;
+	self->think = trigger_auto_think;
+	self->r.svFlags = SVF_NOCLIENT;
+}
+
+
+
