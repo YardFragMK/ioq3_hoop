@@ -529,7 +529,7 @@ static void CG_FootstepParticle(vec3_t pos, vec4_t color, float radius) {
 			origin,
 			velocity,
 			radius,							
-			color[0], color[1], color[2], color[3], // Tam opak (alpha = 1.0)
+			color[0], color[1], color[2], color[3], 
 			400,								    // 0.4 saniye ekranda kalsin
 			cg.time,
 			0,

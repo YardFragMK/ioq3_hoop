@@ -6,3 +6,7 @@
 2026-12-10
 	+Add ICE and MUD surfaces with custom movement physics
 	+Add weather effects rendering for sky surfaces
+2026-12-12
+	+Add new trigger entity types to game logic
+2026-12-13
+	+fix the minor errors in the code

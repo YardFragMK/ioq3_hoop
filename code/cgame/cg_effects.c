@@ -751,16 +751,16 @@ void CG_WeatherEffects(int weatherType) {
 		// player etrafinda 600 birimlik yariçap
 		start[0] = cg.refdef.vieworg[0] + crandom() * 600.0f;
 		start[1] = cg.refdef.vieworg[1] + crandom() * 600.0f;
-		start[2] = cg.refdef.vieworg[2] + 150.0f;
+		// Goz hizasindan basla
+		start[2] = cg.refdef.vieworg[2] + 32.0f;
 
 		// secilen noktadan 1024 birim yukarida yuzey var mi?
 		VectorCopy(start, end);
-		end[2] += 1024.0f;
+		end[2] += 4096.0f;
 
 		CG_Trace(&tr, start, NULL, NULL, end, ENTITYNUM_NONE, MASK_SOLID);
 
-		// isinin carptigi yuzey surf_sky degilse efekt olusmaz
-		if (!(tr.surfaceFlags & SURF_SKY)) {
+		if (tr.startsolid || !(tr.surfaceFlags & SURF_SKY)) {
 			continue;
 		}
 
