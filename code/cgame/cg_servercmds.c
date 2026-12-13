@@ -228,7 +228,9 @@ void CG_SetConfigValues( void ) {
 	}
 #endif
 	cg.warmup = atoi( CG_ConfigString( CS_WARMUP ) );
+	trap_Cvar_Set( "cg_weather", CG_ConfigString( CS_WEATHER ) );
 }
+
 
 /*
 =====================
@@ -365,6 +367,8 @@ static void CG_ConfigStringModified( void ) {
 	}
 	else if ( num == CS_SHADERSTATE ) {
 		CG_ShaderStateChanged();
+	} else if ( num == CS_WEATHER ) {
+		trap_Cvar_Set( "cg_weather", str );
 	}
 		
 }

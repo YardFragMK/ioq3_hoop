@@ -157,6 +157,7 @@ void SP_target_kill (gentity_t *ent);
 void SP_target_position (gentity_t *ent);
 void SP_target_location (gentity_t *ent);
 void SP_target_push (gentity_t *ent);
+void SP_target_weather(gentity_t* ent);
 
 void SP_light (gentity_t *self);
 void SP_info_null (gentity_t *self);
@@ -238,6 +239,7 @@ spawn_t	spawns[] = {
 	{"target_position", SP_target_position},
 	{"target_location", SP_target_location},
 	{"target_push", SP_target_push},
+	{"target_weather", SP_target_weather},
 
 	{"light", SP_light},
 	{"path_corner", SP_path_corner},
@@ -600,6 +602,9 @@ void SP_worldspawn( void ) {
 
 	G_SpawnString( "enableBreath", "0", &s );
 	trap_Cvar_Set( "g_enableBreath", s );
+
+	G_SpawnString( "weather", "0", &s );
+	trap_SetConfigstring( CS_WEATHER, s );
 
 	g_entities[ENTITYNUM_WORLD].s.number = ENTITYNUM_WORLD;
 	g_entities[ENTITYNUM_WORLD].r.ownerNum = ENTITYNUM_NONE;

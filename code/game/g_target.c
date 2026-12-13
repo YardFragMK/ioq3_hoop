@@ -465,3 +465,18 @@ void SP_target_location( gentity_t *self ){
 	G_SetOrigin( self, self->s.origin );
 }
 
+
+
+
+void Use_Target_Weather(gentity_t* ent, gentity_t* other, gentity_t* activator) {
+	trap_SetConfigstring(CS_WEATHER, va("%i", ent->count));
+}
+
+void SP_target_weather(gentity_t* ent) {
+	G_SpawnInt("weather", "0", &ent->count); // "weather" "1" (kar), "2" (yağmur), "0" (kapalı)
+	ent->use = Use_Target_Weather;
+	ent->r.svFlags = SVF_NOCLIENT;
+}
+
+
+

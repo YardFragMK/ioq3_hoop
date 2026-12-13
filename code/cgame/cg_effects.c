@@ -754,7 +754,7 @@ void CG_WeatherEffects(int weatherType) {
 		// Goz hizasindan basla
 		start[2] = cg.refdef.vieworg[2] + 32.0f;
 
-		// secilen noktadan 1024 birim yukarida yuzey var mi?
+		// secilen noktadan 4096 birim yukarida yuzey var mi?
 		VectorCopy(start, end);
 		end[2] += 4096.0f;
 
