@@ -936,6 +936,12 @@ static int PM_FootstepForSurface( void ) {
 	if (pml.groundTrace.surfaceFlags & SURF_GRASS) {
 		return EV_FOOTSTEP_GRASS;
 	}
+	if (pml.groundTrace.surfaceFlags & SURF_ICE) {
+		return EV_FOOTSTEP_ICE;
+	}
+	if (pml.groundTrace.surfaceFlags & SURF_MUD) {
+		return EV_FOOTSTEP_MUD;
+	}
 	return EV_FOOTSTEP;
 }
 

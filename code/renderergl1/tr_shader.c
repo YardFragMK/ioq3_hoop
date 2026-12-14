@@ -1397,7 +1397,12 @@ infoParm_t	infoParms[] = {
 	{"pointlight",	0,	SURF_POINTLIGHT, 0 },	// sample lighting at vertexes
 	{"nolightmap",	0,	SURF_NOLIGHTMAP,0 },	// don't generate a lightmap
 	{"nodlight",	0,	SURF_NODLIGHT, 0 },		// don't ever add dynamic lights
-	{"dust",		0,	SURF_DUST, 0}			// leave a dust trail when walking on this surface
+	{"dust",		0,	SURF_DUST, 0 },			// leave a dust trail when walking on this surface
+	{"snow",        0,  SURF_SNOW, 0 },
+	{"wood",        0,  SURF_WOOD, 0 },
+	{"grass",       0,  SURF_GRASS, 0 },
+	{"ice",			0,  SURF_ICE, 0 },
+	{"mud",			0,  SURF_MUD, 0 }
 };
 
 

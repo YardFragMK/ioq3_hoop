@@ -619,6 +619,24 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			CG_FootstepParticle(position, grassColor, 6.0f);
 		}
 		break;
+	case EV_FOOTSTEP_ICE:
+		DEBUGNAME("EV_FOOTSTEP_ICE");
+		if (cg_footsteps.integer) {
+			vec4_t grassColor = { 0.25f, 0.55f, 0.18f, 0.80f };
+			trap_S_StartSound(NULL, es->number, CHAN_BODY,
+				cgs.media.footsteps[FOOTSTEP_ICE][rand() & 3]);
+			CG_FootstepParticle(position, grassColor, 6.0f);
+		}
+		break;
+	case EV_FOOTSTEP_MUD:
+		DEBUGNAME("EV_FOOTSTEP_MUD");
+		if (cg_footsteps.integer) {
+			vec4_t grassColor = { 0.25f, 0.55f, 0.18f, 0.80f };
+			trap_S_StartSound(NULL, es->number, CHAN_BODY,
+				cgs.media.footsteps[FOOTSTEP_MUD][rand() & 3]);
+			CG_FootstepParticle(position, grassColor, 6.0f);
+		}
+		break;
 	case EV_FOOTSPLASH:
 		DEBUGNAME("EV_FOOTSPLASH");
 		if (cg_footsteps.integer) {

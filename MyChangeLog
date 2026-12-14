@@ -10,3 +10,5 @@
 	+Add new trigger entity types to game logic
 2026-12-13
 	+fix the minor errors in the code
+2026-12-14
+	+Add footsteps for ice and mud surfaces
