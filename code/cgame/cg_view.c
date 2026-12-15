@@ -436,6 +436,27 @@ static void CG_OffsetFirstPersonView( void ) {
 	VectorMA( cg.refdef.vieworg, NECK_LENGTH, up, cg.refdef.vieworg );
 	}
 #endif
+	// Kamera ve dünya dönüşü
+	{
+		static float currentRoll = 0.0f;
+		static float currentPitch = 0.0f;
+		float lerpSpeed = 2.5f * (cg.frametime * 0.001f);
+
+		if (lerpSpeed > 1.0f) {
+			lerpSpeed = 1.0f;
+		}
+
+		currentRoll += (cg_worldRoll.value - currentRoll) * lerpSpeed;
+		currentPitch += (cg_worldPitch.value - currentPitch) * lerpSpeed;
+
+		angles[ROLL] += currentRoll;
+		angles[PITCH] += currentPitch;
+
+		// Konsoldan elle değiştirildiyse fiziksel yerçekimini de güncelle
+		pm_worldRoll = currentRoll;
+		pm_worldPitch = currentPitch;
+	}
+
 }
 
 //======================================================================

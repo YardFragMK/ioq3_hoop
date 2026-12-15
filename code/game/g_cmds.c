@@ -1817,6 +1817,18 @@ void ClientCommand( int clientNum ) {
 		Cmd_SetViewpos_f( ent );
 	else if (Q_stricmp (cmd, "stats") == 0)
 		Cmd_Stats_f( ent );
+	else if (Q_stricmp(cmd, "worldrotate") == 0) {
+		char arg1[32], arg2[32];
+		trap_Argv(1, arg1, sizeof(arg1)); // Roll
+		trap_Argv(2, arg2, sizeof(arg2)); // Pitch (opsiyonel)
+
+		pm_worldRoll = atof(arg1);
+		pm_worldPitch = atof(arg2);
+
+		trap_SetConfigstring(CS_WORLD_ROTATE, va("%.2f 0 %.2f", pm_worldPitch, pm_worldRoll));
+		return;
+	}
+
 	else
 		trap_SendServerCommand( clientNum, va("print \"unknown cmd %s\n\"", cmd ) );
 }

@@ -505,15 +505,46 @@ void CL_MouseMove(usercmd_t *cmd)
 	my *= cl.cgameSensitivity;
 
 	// add mouse X/Y movement to cmd
-	if(in_strafe.active)
+	if (in_strafe.active) {
 		cmd->rightmove = ClampChar(cmd->rightmove + m_side->value * mx);
-	else
-		cl.viewangles[YAW] -= m_yaw->value * mx;
+	}
+	else if ((in_mlooking || cl_freelook->integer) && !in_strafe.active) {
+		float worldRoll = Cvar_VariableValue("cg_worldRoll");
 
-	if ((in_mlooking || cl_freelook->integer) && !in_strafe.active)
-		cl.viewangles[PITCH] += m_pitch->value * my;
-	else
+		if (worldRoll == 0.0f) {
+			// Dunya duzken standart Quake 3 fare kontrolu
+			cl.viewangles[YAW] -= m_yaw->value * mx;
+			cl.viewangles[PITCH] += m_pitch->value * my;
+		}
+		else {
+			// Dunya egik veya bas asagi iken kameranin yerel eksenlerine gore dondur
+			vec3_t viewWithRoll, forward, right, up;
+			vec3_t newForward, tempForward, newAngles;
+			float yawDelta = -m_yaw->value * mx;
+			float pitchDelta = -m_pitch->value * my;
+
+			VectorCopy(cl.viewangles, viewWithRoll);
+			viewWithRoll[ROLL] += worldRoll;
+
+			// Kameranin o anki gercek sag (right) ve ust (up) eksenlerini al
+			AngleVectors(viewWithRoll, forward, right, up);
+
+			// Yatay fare hareketi: Kameranin kendi ust (up) ekseni etrafinda dondur (ekrana gore sag/sol)
+			RotatePointAroundVector(tempForward, up, forward, yawDelta);
+
+			// Dikey fare hareketi: Kameranin kendi sag (right) ekseni etrafinda dondur (ekrana gore yukari/asagi)
+			RotatePointAroundVector(newForward, right, tempForward, pitchDelta);
+
+			// Yeni bakis vektorunu tekrar Euler acilarina cevir
+			vectoangles(newForward, newAngles);
+			cl.viewangles[PITCH] = newAngles[PITCH];
+			cl.viewangles[YAW] = newAngles[YAW];
+		}
+	}
+	else {
 		cmd->forwardmove = ClampChar(cmd->forwardmove - m_forward->value * my);
+	}
+
 }
 
 
@@ -598,11 +629,14 @@ usercmd_t CL_CreateCmd( void ) {
 	CL_JoystickMove( &cmd );
 
 	// check to make sure the angles haven't wrapped
-	if ( cl.viewangles[PITCH] - oldAngles[PITCH] > 90 ) {
-		cl.viewangles[PITCH] = oldAngles[PITCH] + 90;
-	} else if ( oldAngles[PITCH] - cl.viewangles[PITCH] > 90 ) {
-		cl.viewangles[PITCH] = oldAngles[PITCH] - 90;
-	} 
+	if (Cvar_VariableValue("cg_worldRoll") == 0.0f) {
+		if (cl.viewangles[PITCH] - oldAngles[PITCH] > 90) {
+			cl.viewangles[PITCH] = oldAngles[PITCH] + 90;
+		} else if (oldAngles[PITCH] - cl.viewangles[PITCH] > 90) {
+			cl.viewangles[PITCH] = oldAngles[PITCH] - 90;
+		}
+	}
+
 
 	// store out the final values
 	CL_FinishMove( &cmd );

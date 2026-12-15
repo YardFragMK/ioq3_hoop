@@ -1197,6 +1197,8 @@ extern  vmCvar_t		cg_recordSPDemoName;
 extern	vmCvar_t		cg_obeliskRespawnDelay;
 #endif
 extern vmCvar_t cg_weather;
+extern vmCvar_t cg_worldRoll;
+extern vmCvar_t cg_worldPitch;
 
 
 //

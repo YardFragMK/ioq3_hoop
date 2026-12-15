@@ -158,6 +158,7 @@ void SP_target_position (gentity_t *ent);
 void SP_target_location (gentity_t *ent);
 void SP_target_push (gentity_t *ent);
 void SP_target_weather(gentity_t* ent);
+void SP_target_worldrotate(gentity_t* ent);
 
 void SP_light (gentity_t *self);
 void SP_info_null (gentity_t *self);
@@ -240,6 +241,7 @@ spawn_t	spawns[] = {
 	{"target_location", SP_target_location},
 	{"target_push", SP_target_push},
 	{"target_weather", SP_target_weather},
+	{"target_worldrotate", SP_target_worldrotate},
 
 	{"light", SP_light},
 	{"path_corner", SP_path_corner},
@@ -575,6 +577,7 @@ Every map should have exactly one worldspawn.
 */
 void SP_worldspawn( void ) {
 	char	*s;
+	float   dummyYaw;
 
 	G_SpawnString( "classname", "", &s );
 	if ( Q_stricmp( s, "worldspawn" ) ) {
@@ -605,6 +608,11 @@ void SP_worldspawn( void ) {
 
 	G_SpawnString( "weather", "0", &s );
 	trap_SetConfigstring( CS_WEATHER, s );
+
+	G_SpawnString("worldrotate", "0 0 0", &s);
+	sscanf(s, "%f %f %f", &pm_worldPitch, &dummyYaw, &pm_worldRoll);
+	trap_SetConfigstring(CS_WORLD_ROTATE, s);
+
 
 	g_entities[ENTITYNUM_WORLD].s.number = ENTITYNUM_WORLD;
 	g_entities[ENTITYNUM_WORLD].r.ownerNum = ENTITYNUM_NONE;

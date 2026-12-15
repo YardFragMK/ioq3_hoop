@@ -45,6 +45,9 @@ float	pm_waterfriction = 1.0f;
 float	pm_flightfriction = 3.0f;
 float	pm_spectatorfriction = 5.0f;
 
+float	pm_worldPitch = 0.0f;
+float	pm_worldRoll = 0.0f;
+
 int		c_pmove = 0;
 
 
@@ -386,8 +389,13 @@ static qboolean PM_CheckJump( void ) {
 	pm->ps->pm_flags |= PMF_JUMP_HELD;
 
 	pm->ps->groundEntityNum = ENTITYNUM_NONE;
-	pm->ps->velocity[2] = JUMP_VELOCITY;
-	PM_AddEvent( EV_JUMP );
+	if (cos(DEG2RAD(pm_worldRoll)) < 0.0f) {
+		pm->ps->velocity[2] = -JUMP_VELOCITY;
+	}
+	else {
+		pm->ps->velocity[2] = JUMP_VELOCITY;
+	}
+	PM_AddEvent(EV_JUMP);
 
 	if ( pm->cmd.forwardmove >= 0 ) {
 		PM_ForceLegsAnim( LEGS_JUMP );
@@ -599,6 +607,39 @@ static void PM_FlyMove( void ) {
 	PM_StepSlideMove( qfalse );
 }
 
+/*
+===================
+PM_ApplyWorldGravityTilt
+
+===================
+*/
+static void PM_ApplyWorldGravityTilt(void) {
+	float pitchRad, rollRad;
+	float cosR;
+
+	if (pm_worldPitch == 0.0f && pm_worldRoll == 0.0f) {
+		return;
+	}
+
+	pitchRad = DEG2RAD(pm_worldPitch);
+	rollRad = DEG2RAD(pm_worldRoll);
+	cosR = cos(rollRad);
+
+	// Yatay egim cekimi
+	pm->ps->velocity[0] += sin(pitchRad) * pm->ps->gravity * 2.0f * pml.frametime;
+	pm->ps->velocity[1] -= sin(rollRad) * pm->ps->gravity * 2.0f * pml.frametime;
+
+	// Eger 90 dereceden fazla donulduyse (cosR < 0, ornegin 180 derece bas asagi)
+	// normal yercekimini iptal edip oyuncuyu tavana (+Z) dogru cek!
+	if (cosR < 0.0f) {
+		pm->ps->groundEntityNum = ENTITYNUM_NONE;
+		pml.walking = qfalse;
+		pm->ps->velocity[2] += (1.0f - cosR) * pm->ps->gravity * pml.frametime;
+	}
+}
+
+
+
 
 /*
 ===================
@@ -662,6 +703,7 @@ static void PM_AirMove( void ) {
 		PM_SlideMove ( qtrue );
 #endif
 
+	PM_ApplyWorldGravityTilt();
 	PM_StepSlideMove ( qtrue );
 }
 
@@ -813,6 +855,8 @@ static void PM_WalkMove( void ) {
 	// don't decrease velocity when going up or down a slope
 	VectorNormalize(pm->ps->velocity);
 	VectorScale(pm->ps->velocity, vel, pm->ps->velocity);
+
+	PM_ApplyWorldGravityTilt();
 
 	// don't do anything if standing still
 	if (!pm->ps->velocity[0] && !pm->ps->velocity[1]) {
@@ -1139,10 +1183,13 @@ PM_GroundTrace
 static void PM_GroundTrace( void ) {
 	vec3_t		point;
 	trace_t		trace;
+	qboolean upsideDown = (cos(DEG2RAD(pm_worldRoll)) < 0.0f);
 
 	point[0] = pm->ps->origin[0];
 	point[1] = pm->ps->origin[1];
-	point[2] = pm->ps->origin[2] - 0.25;
+	// bas asagi donulduyse zemini ayagin altinda (-0.25) degil, basinin ustunde (+0.25) ara!
+	point[2] = pm->ps->origin[2] + (upsideDown ? 0.25f : -0.25f);
+
 
 	pm->trace (&trace, pm->ps->origin, pm->mins, pm->maxs, point, pm->ps->clientNum, pm->tracemask);
 	pml.groundTrace = trace;
@@ -1182,7 +1229,8 @@ static void PM_GroundTrace( void ) {
 	}
 	
 	// slopes that are too steep will not be considered onground
-	if ( trace.plane.normal[2] < MIN_WALK_NORMAL ) {
+	if ((!upsideDown && trace.plane.normal[2] < MIN_WALK_NORMAL) ||
+		(upsideDown && trace.plane.normal[2] > -MIN_WALK_NORMAL)) {
 		if ( pm->debugLevel ) {
 			Com_Printf("%i:steep\n", c_pmove);
 		}
@@ -1839,20 +1887,22 @@ void PM_UpdateViewAngles( playerState_t *ps, const usercmd_t *cmd ) {
 	}
 
 	// circularly clamp the angles with deltas
-	for (i=0 ; i<3 ; i++) {
+	for (i = 0; i < 3; i++) {
 		temp = cmd->angles[i] + ps->delta_angles[i];
-		if ( i == PITCH ) {
-			// don't let the player look up or down more than 90 degrees
-			if ( temp > 16000 ) {
+		if (i == PITCH && pm_worldRoll == 0.0f) {
+			// sadece dunya duzken 90 derece kilidini uygula
+			if (temp > 16000) {
 				ps->delta_angles[i] = 16000 - cmd->angles[i];
 				temp = 16000;
-			} else if ( temp < -16000 ) {
+			}
+			else if (temp < -16000) {
 				ps->delta_angles[i] = -16000 - cmd->angles[i];
 				temp = -16000;
 			}
 		}
 		ps->viewangles[i] = SHORT2ANGLE(temp);
 	}
+
 
 }
 
@@ -1943,7 +1993,12 @@ void PmoveSingle (pmove_t *pmove) {
 	// update the viewangles
 	PM_UpdateViewAngles( pm->ps, &pm->cmd );
 
-	AngleVectors (pm->ps->viewangles, pml.forward, pml.right, pml.up);
+	AngleVectors(pm->ps->viewangles, pml.forward, pml.right, pml.up);
+
+		// Eger dunya 90 dereceden fazla donduyse (bas asagi ise), A ve D tuslarinin ters calismamasi icin sag vektoru cevir
+	if ( cos( DEG2RAD( pm_worldRoll ) ) < 0.0f ) {
+		VectorNegate( pml.right, pml.right );
+	}
 
 	if ( pm->cmd.upmove < 10 ) {
 		// not holding jump

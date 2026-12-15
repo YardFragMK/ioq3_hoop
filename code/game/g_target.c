@@ -480,3 +480,20 @@ void SP_target_weather(gentity_t* ent) {
 
 
 
+void Use_Target_WorldRotate(gentity_t* ent, gentity_t* other, gentity_t* activator) {
+	pm_worldPitch = ent->s.angles[0];
+	pm_worldRoll = ent->s.angles[2];
+	trap_SetConfigstring(CS_WORLD_ROTATE, va("%.2f %.2f %.2f", ent->s.angles[0], ent->s.angles[1], ent->s.angles[2]));
+}
+
+void SP_target_worldrotate(gentity_t* ent) {
+	float roll = 0, pitch = 0;
+	if (G_SpawnFloat("roll", "0", &roll)) {
+		ent->s.angles[2] = roll;
+	}
+	if (G_SpawnFloat("pitch", "0", &pitch)) {
+		ent->s.angles[0] = pitch;
+	}
+	ent->use = Use_Target_WorldRotate;
+	ent->r.svFlags = SVF_NOCLIENT;
+}

@@ -229,6 +229,14 @@ void CG_SetConfigValues( void ) {
 #endif
 	cg.warmup = atoi( CG_ConfigString( CS_WARMUP ) );
 	trap_Cvar_Set( "cg_weather", CG_ConfigString( CS_WEATHER ) );
+	{
+		float p = 0, y = 0, r = 0;
+		sscanf(CG_ConfigString(CS_WORLD_ROTATE), "%f %f %f", &p, &y, &r);
+		pm_worldPitch = p;
+		pm_worldRoll = r;
+		trap_Cvar_Set("cg_worldPitch", va("%.2f", p));
+		trap_Cvar_Set("cg_worldRoll", va("%.2f", r));
+	}
 }
 
 
@@ -369,6 +377,13 @@ static void CG_ConfigStringModified( void ) {
 		CG_ShaderStateChanged();
 	} else if ( num == CS_WEATHER ) {
 		trap_Cvar_Set( "cg_weather", str );
+	} else if (num == CS_WORLD_ROTATE) {
+		float p = 0, y = 0, r = 0;
+		sscanf(str, "%f %f %f", &p, &y, &r);
+		pm_worldPitch = p;
+		pm_worldRoll = r;
+		trap_Cvar_Set("cg_worldPitch", va("%.2f", p));
+		trap_Cvar_Set("cg_worldRoll", va("%.2f", r));
 	}
 		
 }
