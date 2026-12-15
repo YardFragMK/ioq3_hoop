@@ -12,3 +12,6 @@
 	+fix the minor errors in the code
 2026-12-14
 	+Add footsteps for ice and mud surfaces
+2026-12-15
+	+Add dynamic world rotation with roll and pitch support
+	+Add support for inverted gravity and movement

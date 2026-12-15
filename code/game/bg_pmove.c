@@ -615,7 +615,6 @@ PM_ApplyWorldGravityTilt
 */
 static void PM_ApplyWorldGravityTilt(void) {
 	float pitchRad, rollRad;
-	float cosR;
 
 	if (pm_worldPitch == 0.0f && pm_worldRoll == 0.0f) {
 		return;
@@ -623,20 +622,12 @@ static void PM_ApplyWorldGravityTilt(void) {
 
 	pitchRad = DEG2RAD(pm_worldPitch);
 	rollRad = DEG2RAD(pm_worldRoll);
-	cosR = cos(rollRad);
 
 	// Yatay egim cekimi
 	pm->ps->velocity[0] += sin(pitchRad) * pm->ps->gravity * 2.0f * pml.frametime;
 	pm->ps->velocity[1] -= sin(rollRad) * pm->ps->gravity * 2.0f * pml.frametime;
-
-	// Eger 90 dereceden fazla donulduyse (cosR < 0, ornegin 180 derece bas asagi)
-	// normal yercekimini iptal edip oyuncuyu tavana (+Z) dogru cek!
-	if (cosR < 0.0f) {
-		pm->ps->groundEntityNum = ENTITYNUM_NONE;
-		pml.walking = qfalse;
-		pm->ps->velocity[2] += (1.0f - cosR) * pm->ps->gravity * pml.frametime;
-	}
 }
+
 
 
 
@@ -863,7 +854,13 @@ static void PM_WalkMove( void ) {
 		return;
 	}
 
-	PM_StepSlideMove( qfalse );
+	if ( cos( DEG2RAD( pm_worldRoll )) < 0.0f ) {
+		PM_SlideMove( qfalse );
+	}
+	else {
+		PM_StepSlideMove( qfalse );
+	}
+
 
 	//Com_Printf("velocity2 = %1.1f\n", VectorLength(pm->ps->velocity));
 
@@ -1209,8 +1206,9 @@ static void PM_GroundTrace( void ) {
 	}
 
 	// check if getting thrown off the ground
-	if ( pm->ps->velocity[2] > 0 && DotProduct( pm->ps->velocity, trace.plane.normal ) > 10 ) {
-		if ( pm->debugLevel ) {
+	if (((!upsideDown && pm->ps->velocity[2] > 0) || (upsideDown && pm->ps->velocity[2] < 0))
+		&& DotProduct(pm->ps->velocity, trace.plane.normal) > 10) {
+			{
 			Com_Printf("%i:kickoff\n", c_pmove);
 		}
 		// go into jump animation
@@ -1387,6 +1385,15 @@ static void PM_CheckDuck (void)
 		pm->maxs[2] = DEFAULT_HEIGHT;
 		pm->ps->viewheight = DEFAULT_VIEWHEIGHT;
 	}
+
+	// Bas asagi (upsideDown) ise carpismayi ve goz yuksekligini ters cevir (tavana gomulmeyi onler)
+	if (cos(DEG2RAD(pm_worldRoll)) < 0.0f) {
+		float oldMinZ = pm->mins[2];
+		pm->mins[2] = -pm->maxs[2];
+		pm->maxs[2] = -oldMinZ;
+		pm->ps->viewheight = -pm->ps->viewheight;
+	}
+
 }
 
 
